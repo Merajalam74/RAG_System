@@ -1,4 +1,15 @@
+# Environment Variables
 .env
+
+# Python Cache
 __pycache__/
 *.pyc
+
+# Vector Database
+chroma_db/
+
+# macOS System Files
+.DS_Store
+
+# Deployment / Tooling
 .vercel
