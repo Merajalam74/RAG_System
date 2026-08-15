@@ -88,7 +88,7 @@ def index_page():
             <textarea id="questionInput" rows="3" placeholder="e.g. Compare net profit across all quarters. Which was highest?"></textarea>
             <div style="display: flex; gap: 10px; align-items: center;">
                 <label>Top-K Chunks: <input type="number" id="topK" value="4" min="1" max="10" style="width: 60px;"></label>
-                <button onclick="askQuestion()">Ask GPT-4o</button>
+                <button onclick="askQuestion()">Ask Question</button>
             </div>
             <span id="askStatus" class="loader">Retrieving context & generating answer...</span>
         </div>
