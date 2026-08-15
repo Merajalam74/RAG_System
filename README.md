@@ -1,178 +1,116 @@
-# 🏭 Meridian Supply Chain & Procurement RAG System
+# 🏭 Meridian Supply Chain RAG Assistant
 
-<!-- Badges -->
-[![Python Version](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/downloads/release/python-3100/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+**Developer:** Md Meraj Alam, National Institute of Technology Nagaland
 
-## 🚀 Description
+## 📋 Project Overview
+This project implements a complete Retrieval Augmented Generation (RAG) system tailored for the procurement and supply chain team at Meridian Components Pvt. Ltd.
 
-This project implements a Retrieval Augmented Generation (RAG) pipeline designed to query internal supply chain documents for Meridian Components Pvt. Ltd. It enables users to ask questions and receive synthesized answers based on information found in the Procurement Policy Handbook and Quarterly Supply Chain Performance Review documents.
+Large Language Models (LLMs) are powerful but lack awareness of internal, proprietary company data. If a buyer asks a generic AI about late delivery penalties, the AI will invent a plausible but factually incorrect answer. This RAG system solves that problem by ingesting Meridian's specific Q1 FY2025-26 Performance Review and the internal Procurement Policy Handbook v4.2.
 
-The system processes these documents by chunking them into manageable pieces, generating embeddings, and storing them in a ChromaDB vector store. When a user asks a question, the system retrieves relevant document chunks and uses a large language model (LLM) to generate an informed answer, citing the sources used.
+By converting these documents into searchable vector embeddings, the system allows buyers to ask plain-English questions and receive highly accurate, context-aware answers that cross-reference both raw performance numbers and governing policy rules.
 
-## 📜 Table of Contents
+## ⚙️ Technical Architecture
+*   **Language Model:** GPT-4o (Temperature: 0.0 for factual consistency)
+*   **Embedding Model:** OpenAI `text-embedding-3-small`
+*   **Vector Database:** ChromaDB (Persisted locally to `./chroma_db`)
+*   **Frontend:** Streamlit
+*   **Core Libraries:** PyPDF, LangChain (custom implementation), OpenAI
 
-- [🚀 Description](#-description)
-- [📜 Table of Contents](#-table-of-contents)
-- ✨ [Key Features](#-key-features)
-- 🛠️ [Tech Stack](#️-tech-stack)
-- 📦 [Installation](#-installation)
-- ▶️ [Usage](#-usage)
-- 📂 [Project Structure](#-project-structure)
-- 📚 [How to Use](#-how-to-use)
-- ⚠️ [Known Limitations](#-known-limitations)
-- 🤝 [Contributing](#-contributing)
-- 📜 [License](#-license)
-- 🔗 [Important Links](#-important-links)
-- 📝 [Footer](#-footer)
+### Chunking Strategy
+*   **Chunk Size:** 1000 characters
+*   **Chunk Overlap:** 150 characters
 
-## ✨ Key Features
+**Reasoning:** Supply chain documents contain dense, structured tables such as the Q1 supplier scorecard and logistics transit charts. A chunk size of 1000 characters ensures that complete scorecard rows, footnotes, and governing policy clauses remain together within a single chunk, preserving the necessary context for accurate retrieval.
 
-- 📚 **Document Ingestion & Indexing**: Processes local PDF documents (e.g., policy handbooks, performance reviews) into a searchable vector database.
-- 🧠 **RAG Pipeline**: Utilizes Retrieval Augmented Generation for accurate question answering.
-- 💬 **Interactive Chat Interface**: Provides a Streamlit-based UI for users to ask questions and view answers with sources.
-- 📄 **Source Citation**: Clearly cites which documents and pages were used to generate an answer.
-- ⚙️ **Configurable Chunking**: Allows adjustment of document chunking size and overlap for optimized retrieval.
-- 🗄️ **Vector Database Management**: Supports clearing and managing the ChromaDB vector store.
-- 🎯 **Cross-Document Analysis**: Specifically designed to cross-reference information between different document types (e.g., performance metrics vs. policy rules).
+## ⚡ How It Works
+The application follows a standard RAG pipeline:
 
-## 🛠️ Tech Stack
+1.  **Ingestion & Processing:** PDF documents placed in the `/data` directory are processed by `pdf_processor.py`. It extracts text, splits it into chunks based on the configured size and overlap, and attaches metadata (file name, page number, document type).
+2.  **Indexing:** The `vector_store.py` module takes the processed chunks and uses the OpenAI embedding model to create vector representations. These embeddings, along with their text and metadata, are stored in a persistent ChromaDB collection.
+3.  **Retrieval:** When a user submits a query through the Streamlit UI, `rag_engine.py` converts the query into a vector and uses it to find the most semantically similar chunks from the ChromaDB collection.
+4.  **Augmentation & Generation:** The retrieved chunks are compiled into a context block and prepended to a detailed system prompt. This prompt instructs the LLM (`gpt-4o`) to act as an expert analyst and answer the user's question *only* using the provided context.
+5.  **Response:** The LLM generates a fact-based answer. The Streamlit app (`app.py`) displays the final answer and lists the source documents that were consulted to generate it.
 
-- **Language**: Python
-- **Frameworks/Libraries**:
-  - Streamlit (for UI)
-  - OpenAI (for LLM and Embeddings)
-  - ChromaDB (for Vector Store)
-  - PyPDF (for PDF processing)
-  - Python-dotenv (for environment variables)
-  - Tiktoken
+## 📂 Project Structure
 
-## 📦 Installation
+```
+.
+├── app.py              # Main Streamlit application frontend
+├── config.py           # Configuration for API keys, models, and directories
+├── pdf_processor.py    # Handles PDF parsing, text chunking, and metadata tagging
+├── rag_engine.py       # Core RAG logic: retrieval from DB and generation with LLM
+├── vector_store.py     # Manages the ChromaDB vector store (indexing, querying, clearing)
+├── requirements.txt    # Python package dependencies
+└── data/               # Directory for source PDF documents
+```
 
-1.  **Clone the repository:**
+## 🚀 Setup & Run Instructions
+
+To run this application locally, follow these steps:
+
+1.  **Clone the Repository**
     ```bash
     git clone https://github.com/Merajalam74/Meridian_RAG-System.git
     cd Meridian_RAG-System
     ```
 
-2.  **Create and activate a virtual environment:**
-    ```bash
-    # On Windows
-    python -m venv venv
-    venv\Scripts\activate
+2.  **Create and Activate a Virtual Environment**
+    *   **macOS / Linux:**
+        ```bash
+        python3 -m venv venv
+        source venv/bin/activate
+        ```
+    *   **Windows:**
+        ```bash
+        python -m venv venv
+        venv\Scripts\activate
+        ```
 
-    # On macOS/Linux
-    python3 -m venv venv
-    source venv/bin/activate
-    ```
-
-3.  **Install dependencies:**
+3.  **Install Dependencies**
     ```bash
     pip install -r requirements.txt
     ```
 
-4.  **Set up environment variables:**
-    Create a `.env` file in the root directory of the project and add your OpenAI API key:
+4.  **Set Up API Key**
+    Create a file named `.env` in the root of the project directory and add your OpenAI API key:
     ```
-    OPENAI_API_KEY=your_openai_api_key_here
+    # .env
+    OPENAI_API_KEY="your_actual_key_here"
     ```
+    The application will automatically load this key.
 
-5.  **Prepare Data Directory:**
-    Create a directory named `data` in the root of the project and place your PDF documents (e.g., `Procurement Policy Handbook.pdf`, `Q1 Supplier Performance Review.pdf`) inside it.
+5.  **Run the Streamlit Application**
+    ```bash
+    streamlit run app.py
+    ```
+    Open your browser and navigate to the local URL provided by Streamlit (usually `http://localhost:8501`).
 
-## ▶️ Usage
+6.  **Index Documents**
+    Once the app is running, use the sidebar to click the **"Index Built-in Documents"** button to process the PDFs in the `/data` folder and populate the vector database. You can then start asking questions.
 
-To run the application:
+## 🧪 Example Queries & Responses
 
-```bash
-streamlit run app.py
-```
+1.  **Which supplier had the highest spend in Q1, and what was its on-time delivery percentage?**
+    *   **Answer:** Shenzhen Rui Electronics had the highest spend at ₹21.9 crore, with an on-time delivery percentage of 79.5%.
 
-This will launch a Streamlit web application in your browser. Follow the steps in the sidebar:
+2.  **How many line stoppages happened in Q1, what was the total downtime, and what caused them?**
+    *   **Answer:** There were seven line stoppages totaling 41 hours of downtime. Causes included microcontroller shortages (vessel roll-over, 9-day customs hold, partial shipments, and an allocation shortfall), PCB lots rejected at incoming inspection, and a transporter strike.
 
-1.  **Document Ingestion**: The application will automatically detect `.pdf` files in the `./data` directory. Click "Index Built-in Documents" to process them.
-    *   You can adjust `Chunk Size` and `Overlap` for document processing.
-    *   The `Top-K Chunks Retrieved` slider controls how many document chunks are passed to the LLM for context.
-2.  **Ask Questions**: Enter your queries in the chat input field. The system will retrieve relevant information and provide an answer along with the consulted source documents.
+3.  **What is the approval authority for a purchase order worth ₹1.4 crore?**
+    *   **Answer:** The Chief Operating Officer.
 
-**Example Workflow:**
+4.  **Kaveri Metals recorded 88.1% on-time delivery and 1,150 defects per million in Q1. Which policy clauses does this trigger, and what exactly must the buyer do?**
+    *   **Answer:** The 88.1% on-time delivery triggers Clause 6.1, requiring the buyer to issue a written warning within 10 working days of quarter close and move the supplier to a weekly delivery review call. The 1,150 defects per million triggers Clause 6.3, meaning the supplier bears the cost of rework at ₹120 per unit, and 100% incoming inspection is imposed at the supplier's cost.
 
-- Ensure your PDF documents are in the `./data` folder.
-- Run `streamlit run app.py`.
-- Click "Index Built-in Documents" in the sidebar.
-- Once indexed, ask a question like: "What is the approval authority for a purchase order worth ₹1.4 crore?"
-- The system will respond with the answer and cite the relevant section from the policy handbook.
+5.  **The microcontroller supplier is single-source. What does the sourcing policy require in this situation, and what is the company already doing about it?**
+    *   **Answer:** Clause 7.1 requires a qualified second source to be in place within 12 months for any Critical (single-source) supplier. The company is currently qualifying Anh Long Semiconductors as a second source, targeting completion by September 30, 2025.
 
-## 📂 Project Structure
+6.  **Microcontrollers are imported with a 46-day lead time. Using the safety-stock policy, how many days of stock should be held for this part?**
+    *   **Answer:** While the formula calculation (46 days × 0.25) equals 11.5 days, the policy mandates a minimum floor of 30 days for imported parts supplied by a Critical supplier. Since the higher value applies, 30 days of safety stock must be held.
 
-```
-Meridian_RAG-System/
-├── .env                 # Environment variables (API Key)
-├── README.md            # Project README file
-├── app.py               # Streamlit application entry point
-├── config.py            # Configuration settings (API keys, directories, models)
-├── requirements.txt     # Project dependencies
-├── data/                # Directory for PDF documents to be indexed
-│   └── *.pdf
-├── pdf_processor.py     # Module for processing PDF files and chunking text
-├── rag_engine.py        # Module for RAG query processing and LLM interaction
-├── vector_store.py      # Module for ChromaDB vector store management
-├── venv/                # Virtual environment (if created)
-└── chroma_db/           # Directory for ChromaDB persistent storage (created on first run)
-```
+7.  **What is the annual salary of the Head of Procurement? (Trap Question)**
+    *   **Answer:** The information is not available in the uploaded documents.
 
-## 📚 How to Use
+## ⚠️ Limitations
 
-This RAG system is designed to help users quickly find information within Meridian Components' internal supply chain and procurement documents. It's particularly useful for:
-
-- **Procurement Officers**: Quickly looking up policy clauses, approval limits, and supplier requirements.
-- **Supply Chain Analysts**: Analyzing supplier performance against policy and identifying root causes for issues.
-- **Management**: Getting synthesized answers on policy implications or supplier status without manually sifting through large documents.
-
-**Example Use Cases:**
-
-1.  **Policy Compliance Check**: Querying "What are the consequences if a supplier has a defect rate over 500 PPM?" will provide the specific clause and associated costs.
-2.  **Supplier Performance Analysis**: Asking "Which supplier had the lowest on-time delivery in Q1 and what action is required?" will identify the supplier, their performance metric, and the policy-driven response.
-3.  **Operational Queries**: Inquiring about "What is the safety stock requirement for imported parts with a 46-day lead time?" will yield the calculated stock level and any overriding policy conditions.
-
-## ⚠️ Known Limitations
-
-- **`top_k` Sensitivity**: Cross-document retrieval accuracy is heavily dependent on the `top_k` setting. A low `top_k` value might lead to incomplete context for complex queries requiring information from multiple documents, potentially causing the LLM to fail.
-- **Complex Multi-Step Queries**: While the system performs well on many queries, extremely complex, multi-step questions can still occasionally confuse the retriever and LLM, leading to suboptimal or incorrect answers.
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to:
-
-- **Fork** the repository.
-- **Create a new branch** for your feature (`git checkout -b feature/YourFeature`).
-- **Commit** your changes (`git commit -m 'Add some YourFeature'`).
-- **Push** to the branch (`git push origin feature/YourFeature`).
-- **Open a Pull Request**.
-
-Please ensure your code adheres to the project's style and includes necessary tests if applicable.
-
-## 📜 License
-
-This project is licensed under the MIT License. See the `LICENSE` file for more details.
-
-## 🔗 Important Links
-
-- **Project Repository**: [https://github.com/Merajalam74/Meridian_RAG-System](https://github.com/Merajalam74/Meridian_RAG-System)
-
-## 📝 Footer
-
-<p align="center">
-  Developed with ❤️ by Merajalam74
-</p>
-<p align="center">
-  <a href="https://github.com/Merajalam74/Meridian_RAG-System/stargazers">⭐ Star</a>
-  ·
-  <a href="https://github.com/Merajalam74/Meridian_RAG-System/forks">🍴 Fork</a>
-  ·
-  <a href="https://github.com/Merajalam74/Meridian_RAG-System/issues">🐛 Issues</a>
-</p>
-
-
----
-**<p align="center">Generated by [ReadmeCodeGen](https://www.readmecodegen.com/)</p>**
+While the system handles policy retrieval and explicit textual references effectively, PDF-to-text extraction inherently strips spatial alignment from tables. For complex multi-column sections (such as logistics lane costs), the model can occasionally confuse row entries if the chunk boundaries split the table. Increasing `top_k` retrieved chunks to 5 or 6 helps mitigate this by providing more context for cross-document lookups.
