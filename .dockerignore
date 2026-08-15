@@ -1,0 +1,13 @@
+# flyctl launch added from .gitignore
+**/.env
+**/__pycache__
+**/*.pyc
+**/.vercel
+
+# flyctl launch added from .venv/.gitignore
+.venv/**/*
+
+# flyctl launch added from .venv/lib/python3.11/site-packages/chromadb/proto/.gitignore
+.venv/lib/python3.11/site-packages/chromadb/proto/**/*_pb2.py*
+.venv/lib/python3.11/site-packages/chromadb/proto/**/*_pb2_grpc.py
+fly.toml

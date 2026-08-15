@@ -8,8 +8,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Vercel serverless has a writable directory at /tmp
-CHROMA_PATH = os.getenv("CHROMA_PATH", "/tmp/chroma_db" if os.getenv("VERCEL") else "./chroma_db")
+# Point to the persistent volume mount path for Fly.io
+CHROMA_PATH = "/data/chroma_db"
 COLLECTION_NAME = "financial_reports"
 
 def get_chroma_collection():
@@ -17,6 +17,14 @@ def get_chroma_collection():
     os.makedirs(CHROMA_PATH, exist_ok=True)
     client = chromadb.PersistentClient(path=CHROMA_PATH)
     return client.get_or_create_collection(name=COLLECTION_NAME)
+
+def clear_database():
+    """Safely deletes the existing collection to reset the database."""
+    client = chromadb.PersistentClient(path=CHROMA_PATH)
+    try:
+        client.delete_collection(name=COLLECTION_NAME)
+    except ValueError:
+        pass # Collection already deleted or doesn't exist
 
 def extract_pages_from_pdf(file_bytes: bytes, filename: str) -> List[Tuple[str, int, str]]:
     """Extracts text and page numbers from a PDF file."""
