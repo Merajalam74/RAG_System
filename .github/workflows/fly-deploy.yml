@@ -14,6 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: superfly/flyctl-actions/setup-flyctl@master
-      - run: flyctl deploy --remote-only
+      - name: Deploy when Fly token is configured
+        if: ${{ secrets.FLY_API_TOKEN != '' }}
+        run: flyctl deploy --remote-only
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - name: Skip deploy when Fly token is missing
+        if: ${{ secrets.FLY_API_TOKEN == '' }}
+        run: echo "FLY_API_TOKEN is not set; skipping Fly deployment."
