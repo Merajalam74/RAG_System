@@ -31,18 +31,22 @@ The application follows a standard RAG pipeline:
 4.  **Augmentation & Generation:** The retrieved chunks are compiled into a context block and prepended to a detailed system prompt. This prompt instructs the LLM (`gpt-4o`) to act as an expert analyst and answer the user's question *only* using the provided context.
 5.  **Response:** The LLM generates a fact-based answer. The Streamlit app (`app.py`) displays the final answer and lists the source documents that were consulted to generate it.
 
-## 📂 Project Structure
+## 📁 Project Structure
 
-```
-.
-├── app.py              # Main Streamlit application frontend
-├── config.py           # Configuration for API keys, models, and directories
-├── pdf_processor.py    # Handles PDF parsing, text chunking, and metadata tagging
-├── rag_engine.py       # Core RAG logic: retrieval from DB and generation with LLM
-├── vector_store.py     # Manages the ChromaDB vector store (indexing, querying, clearing)
-├── requirements.txt    # Python package dependencies
-└── data/               # Directory for source PDF documents
-```
+*   **`api/`**: Contains the API routing and web framework logic.
+*   **`assets/`**: UI components, static files, or images.
+*   **`data/`**: Source documents and raw data used for ingestion.
+*   **`ingest.py`**: Script to process data from the `data/` directory, generate embeddings, and store them in ChromaDB.
+*   **`rag.py`**: Contains the core Retrieval-Augmented Generation logic (LLM integration and vector search).
+*   **`fly.toml` & `Dockerfile`**: Configuration files for containerizing the app and deploying it to Fly.io.
+*   **`.github/workflows/`**: CI/CD pipelines for automated testing and deployment.
+
+## 🚀 Getting Started
+
+### Prerequisites
+*   Python 3.9+
+*   Docker (optional, for containerized local testing)
+*   Fly.io CLI (for deployment)
 
 ## 🚀 Setup & Run Instructions
 
