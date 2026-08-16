@@ -12,4 +12,5 @@ chroma_db/
 .DS_Store
 
 # Deployment / Tooling
-.vercel
+.vercel.DS_Store
+chroma_db/
