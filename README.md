@@ -1,4 +1,4 @@
-# 🏭 Meridian Supply Chain RAG Assistant
+# 🏭 Financial Report RAG Assistant
 
 **Developer:** Md Meraj Alam, National Institute of Technology Nagaland
 
