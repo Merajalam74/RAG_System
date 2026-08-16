@@ -21,10 +21,8 @@ def query_rag_system(question: str, top_k: int = 4) -> Dict[str, Any]:
             "sources": []
         }
 
-    # Generate embedding for the user question
     question_embedding = get_embeddings([question], client)[0]
 
-    # Query Chroma
     results = collection.query(
         query_embeddings=[question_embedding],
         n_results=min(top_k, collection.count())
@@ -45,7 +43,6 @@ def query_rag_system(question: str, top_k: int = 4) -> Dict[str, Any]:
     full_context = "\n\n---\n\n".join(context_blocks)
     user_prompt = f"Context:\n{full_context}\n\nQuestion: {question}"
 
-    # Answering with GPT-4o (temperature 0.0 - 0.2)
     response = client.chat.completions.create(
         model="gpt-4o",
         temperature=0.1,

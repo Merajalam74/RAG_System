@@ -8,7 +8,6 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Point to the persistent volume mount path for Fly.io
 CHROMA_PATH = "/data/chroma_db"
 COLLECTION_NAME = "financial_reports"
 
@@ -24,7 +23,7 @@ def clear_database():
     try:
         client.delete_collection(name=COLLECTION_NAME)
     except ValueError:
-        pass # Collection already deleted or doesn't exist
+        pass 
 
 def extract_pages_from_pdf(file_bytes: bytes, filename: str) -> List[Tuple[str, int, str]]:
     """Extracts text and page numbers from a PDF file."""
@@ -98,7 +97,6 @@ def process_and_index_pdfs(files: List[Tuple[str, bytes]]) -> Tuple[int, int]:
                 all_ids.append(chunk_id)
 
     if all_chunks:
-        # Batch embedding generation (batches of 100)
         batch_size = 100
         for i in range(0, len(all_chunks), batch_size):
             batch_texts = all_chunks[i:i + batch_size]

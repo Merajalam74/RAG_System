@@ -10,7 +10,6 @@ from rag import query_rag_system
 
 load_dotenv()
 
-# Top-level 'app' exported for Vercel
 app = FastAPI(title="Finance RAG API", version="1.0.0")
 
 class AskRequest(BaseModel):
